@@ -94,3 +94,14 @@ python scripts/demo_artigo.py --url "<endereço de uma notícia>" --grafo   # ou
 python -m semantic_harvester.html_body data/raw/original_html/<ficheiro>.html  # corpo de um HTML
 python -m unittest discover -s tests                                  # os 408 testes, sem rede
 ```
+
+**"Que notícias falam do Braga em 2013?", direto no grafo** (sem o protótipo):
+
+```bash
+python scripts/consulta_sparql.py "Sporting Clube de Braga" 2013
+```
+
+A consulta está em `queries/exemplos/entidade_num_ano.rq` (abre-a para mostrar o SPARQL).
+O nome pode ser só uma parte ("Yony"), sem distinguir maiúsculas; a coluna entre
+parênteses retos mostra que entidade foi encontrada. O ano é o da captura mais
+antiga, como no protótipo. Na primeira vez carrega o grafo (cerca de 20 s).

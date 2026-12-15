@@ -1,0 +1,27 @@
+# Exemplo para a demonstração: notícias que mencionam uma entidade cujo nome
+# contém o texto pedido (sem distinguir maiúsculas),
+# num ano (ano da captura mais antiga, como no protótipo). Para outra
+# entidade ou ano, muda a linha VALUES (ou usa scripts/consulta_sparql.py).
+PREFIX sdh: <urn:semantic-driven-harvester:prototype:>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?primeira ?entidadeNome ?titulo ?url
+WHERE {
+  {
+    SELECT ?recurso ?ano (SAMPLE(?rotulo) AS ?entidadeNome) (MIN(?tstamp) AS ?primeira)
+    WHERE {
+      VALUES (?nome ?ano) { ("Sporting Clube de Braga" "2013") }
+      ?entidade rdfs:label ?rotulo .
+      FILTER(CONTAINS(LCASE(?rotulo), LCASE(?nome)))
+      ?artigo sdh:mencionaEntidade ?entidade ;
+              sdh:temRecursoWeb ?recurso .
+      ?recurso sdh:temCaptura ?captura .
+      ?captura sdh:tstamp ?tstamp .
+    }
+    GROUP BY ?recurso ?ano
+  }
+  FILTER(SUBSTR(STR(?primeira), 1, 4) = ?ano)
+  ?recurso sdh:originalURL ?url .
+  OPTIONAL { ?artigo2 sdh:temRecursoWeb ?recurso ; rdfs:label ?titulo . }
+}
+ORDER BY ?primeira
